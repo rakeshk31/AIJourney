@@ -2,7 +2,7 @@
 
 Welcome to my AI Engineering portfolio.
 
-I am a Principal Software Engineer with 12+ years of experience in Microsoft 365, SharePoint, Power Platform, and Enterprise Solutions.
+I am a Principal Software Engineer with 13+ years of experience in Microsoft 365, SharePoint, Power Platform, and Enterprise Solutions.
 
 I am currently transitioning into AI Engineering while pursuing my M.Tech in Artificial Intelligence & Machine Learning.
 
