@@ -1,6 +1,6 @@
 import ollama
 
-MODEL = "qwen3.5:2b"
+MODEL = "phi:latest"
 
 def chat(messages):
 

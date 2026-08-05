@@ -11,13 +11,27 @@ class Memory:
             }
         )
 
-    def add_assistant_message(self, message):
+    def add_assistant_message(self, message,source="llm"):
         self.history.append(
             {
                 "role": "assistant",
-                "content": message
+                "content": message,
+                "source": source
             }
         )
 
-    def get_history(self):
-        return self.history
+    def get_history(self, limit=None):
+
+        history = self.history
+
+        # Remove tool responses
+        history = [
+            message
+            for message in history
+            if message.get("source") != "tool"
+        ]
+
+        if limit is None:
+            return history
+
+        return history[-limit:]
