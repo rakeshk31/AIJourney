@@ -1,38 +1,24 @@
-from tools.datetime_tools import get_current_time
-from tools.calculator_tools import calculate_expression
-from tools.filesystem_tools import (
-    list_files,
-    read_file,
-    create_folder
-)
+from command_parser import CommandParser
+from tool_registry import TOOLS
+
 
 class ToolManager:
 
+    def __init__(self):
+        self.parser = CommandParser()
+
     def execute(self, user_message):
 
-        message = user_message.lower()
+        command = self.parser.parse(user_message)
 
-        if "time" in message:
-            return get_current_time()
-        
-        if "calculate" in message:
+        if command is None:
+            return None
 
-            expression = message.replace("calculate", "").strip()
+        tool = TOOLS[command["tool"]]
 
-            return calculate_expression(expression)
-        if "list files" in message:
-            return list_files()
-        if "read" in message:
+        function = tool["function"]
 
-            filename = message.replace("read", "").strip()
+        if tool["requires_parameter"]:
+            return function(command["parameter"])
 
-            return read_file(filename)
-
-
-        if "create folder" in message:
-
-            folder_name = message.replace("create folder", "").strip()
-
-            return create_folder(folder_name)
-
-        return None
+        return function()
