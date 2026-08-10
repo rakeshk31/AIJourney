@@ -2,9 +2,9 @@ from pathlib import Path
 
 def list_files():
 
-    files = Path.cwd().iterdir()
+    files = list(Path(".").iterdir())
 
-    return "\n".join(file.name for file in files)
+    return [file.name for file in files]
 
 
 def read_file(filename):
@@ -31,3 +31,7 @@ def create_folder(folder_name):
     except Exception as e:
 
         return f"Error: {e}"
+
+def count_files(files):
+
+     return len(files) 

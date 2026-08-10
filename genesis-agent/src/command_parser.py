@@ -2,7 +2,7 @@ class CommandParser:
 
     def parse(self, message):
 
-        message = message.lower()
+        message = message.lower().strip()
 
         if "time" in message:
             return {
@@ -32,6 +32,34 @@ class CommandParser:
             return {
                 "tool": "create folder",
                 "parameter": message[len("create folder"):].strip()
+            }
+
+        if message.startswith("count files"):
+            return {
+                "tool": "count files",
+                "parameter": None
+            }
+
+        return None
+
+    def parse_task(self, task):
+
+        task = task.lower().strip()
+
+        tool_map = {
+            "time": "time",
+            "calculate": "calculate",
+            "list files": "list files",
+            "read file": "read file",
+            "create folder": "create folder",
+            "count files": "count files"
+        }
+
+        if task in tool_map:
+
+            return {
+                "tool": tool_map[task],
+                "parameter": None
             }
 
         return None

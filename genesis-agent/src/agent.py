@@ -1,14 +1,25 @@
 import ollama
 
-MODEL = "phi:latest"
 
-def chat(messages):
+MODEL = "qwen3:4b"
+
+
+def chat(messages, response_format=None):
 
     print("\nSending to Ollama...")
-    response = ollama.chat(
-        model=MODEL,
-        messages=messages
-    )
+
+    request = {
+        "model": MODEL,
+        "messages": messages,
+        "options": {
+            "temperature": 0
+        }
+    }
+
+    if response_format is not None:
+        request["format"] = response_format
+
+    response = ollama.chat(**request)
 
     print("\nRaw Response:")
     print(response)
