@@ -5,6 +5,7 @@ from agent import chat
 from tool_manager import ToolManager
 from planner import Planner
 from command_parser import CommandParser
+from reflection import Reflection
 
 
 class ConversationManager:
@@ -15,6 +16,7 @@ class ConversationManager:
         self.memory = Memory()
         self.tool_manager = ToolManager()
         self.command_parser = CommandParser()
+        self.reflection = Reflection()
 
     def ask(self, user_message):
 
@@ -38,83 +40,58 @@ class ConversationManager:
         print("=================\n")
 
         # -------------------------------------------------
-        # 3. Execute each planned step
+        # 3. Execute plan
         # -------------------------------------------------
 
         for step in plan.get_steps():
 
-            step_number = step["step"]
-            task = step["task"]
-            dependency_step = step["depends_on"]
-
             print(
-                f"\nExecuting Step {step_number}: {task}"
+                f"\nExecuting Step {step['step']}: "
+                f"{step['task']}"
             )
 
             # ---------------------------------------------
-            # Parse task into executable command
+            # Parse task
             # ---------------------------------------------
 
             parsed_command = self.command_parser.parse_task(
-                task
+                step["task"]
             )
 
             if parsed_command is None:
 
                 print(
-                    f"Could not parse task: {task}"
+                    f"Could not parse task: "
+                    f"{step['task']}"
                 )
 
                 continue
 
             # ---------------------------------------------
-            # Determine tool parameter
-            #
-            # Two possibilities:
-            #
-            # 1. Independent step
-            #    → use parameter from Planner
-            #
-            # 2. Dependent step
-            #    → use result from previous step
+            # Resolve dependency
             # ---------------------------------------------
+
+            dependency_step = step["depends_on"]
 
             if dependency_step is not None:
 
-                dependency_result = (
-                    self._get_step_result(
-                        plan,
-                        dependency_step
-                    )
-                )
+                dependency_result = None
+
+                for previous_step in plan.get_steps():
+
+                    if previous_step["step"] == dependency_step:
+
+                        dependency_result = previous_step["result"]
+                        break
 
                 print(
-                    f"Dependency Step "
-                    f"{dependency_step} result: "
-                    f"{dependency_result}"
+                    f"Dependency Step {dependency_step} "
+                    f"result: {dependency_result}"
                 )
 
-                if dependency_result is None:
-
-                    print(
-                        f"Cannot execute Step "
-                        f"{step_number}: dependency "
-                        f"Step {dependency_step} "
-                        f"has no result."
-                    )
-
-                    continue
-
-                parsed_command["parameter"] = (
-                    dependency_result
-                )
-
-            else:
-
-                # Parameter supplied directly by Planner
-                parsed_command["parameter"] = (
-                    step.get("parameter")
-                )
+                parsed_command["parameter"] = dependency_result
+            else :
+                  parsed_command["parameter"] = step.get("parameter")    
 
             # ---------------------------------------------
             # Execute tool
@@ -130,30 +107,64 @@ class ConversationManager:
             )
 
             # ---------------------------------------------
-            # Store tool result in Plan
+            # Store result in Plan
             # ---------------------------------------------
 
             if tool_response is not None:
 
                 plan.update_step_result(
-                    step_number,
+                    step["step"],
                     tool_response
                 )
 
-                # Store tool execution in memory
                 self.memory.add_assistant_message(
-                    f"Step {step_number} result: "
+                    f"Step {step['step']} result: "
                     f"{tool_response}",
                     source="tool"
                 )
 
                 print(
-                    f"Step {step_number} result: "
+                    f"Step {step['step']} result: "
                     f"{tool_response}"
                 )
 
         # -------------------------------------------------
-        # 4. Collect successful execution results
+        # 4. Reflection
+        # -------------------------------------------------
+
+        reflection_result = self.reflection.evaluate(
+            plan.get_steps()
+        )
+
+        print("\n===== REFLECTION =====")
+        print(reflection_result)
+        print("======================\n")
+
+        # -------------------------------------------------
+        # 5. Stop if execution failed
+        # -------------------------------------------------
+
+        if reflection_result["status"] == "failure":
+            reason = reflection_result["reason"]
+            if isinstance(reason, dict):
+                reason = reason.get(
+                    "message",
+                    str(reason)
+                )
+            response = (
+                "I could not complete the request. "
+                + str(reason)
+            )
+
+            self.memory.add_assistant_message(
+                response,
+                source="reflection"
+            )
+
+            return response
+
+        # -------------------------------------------------
+        # 6. Collect execution results
         # -------------------------------------------------
 
         execution_results = []
@@ -168,7 +179,7 @@ class ConversationManager:
                 )
 
         # -------------------------------------------------
-        # 5. Ask LLM to synthesize final answer
+        # 7. Ask LLM to synthesize final answer
         # -------------------------------------------------
 
         synthesis_message = f"""
@@ -196,7 +207,7 @@ Provide a concise and direct answer to the user.
         response = chat(history)
 
         # -------------------------------------------------
-        # 6. Store final answer
+        # 8. Store final answer
         # -------------------------------------------------
 
         self.memory.add_assistant_message(
@@ -205,16 +216,3 @@ Provide a concise and direct answer to the user.
         )
 
         return response
-
-    # =====================================================
-    # Helper: Get result from a previous plan step
-    # =====================================================
-
-    def _get_step_result(self, plan, step_number):
-
-        for step in plan.get_steps():
-
-            if step["step"] == step_number:
-                return step["result"]
-
-        return None
