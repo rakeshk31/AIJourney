@@ -15,3 +15,6 @@ venv/
 
 # macOS
 .DS_Store
+# Genesis runtime databases
+genesis.db
+test_genesis.db
