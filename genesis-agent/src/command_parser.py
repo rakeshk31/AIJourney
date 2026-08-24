@@ -40,6 +40,14 @@ class CommandParser:
                 "parameter": None
             }
 
+        if message.startswith("search knowledge"):
+            return {
+                "tool": "search knowledge",
+                "parameter": message[
+                    len("search knowledge"):
+                ].strip()
+            }
+
         return None
 
     def parse_task(self, task):
@@ -52,7 +60,8 @@ class CommandParser:
             "list files": "list files",
             "read file": "read file",
             "create folder": "create folder",
-            "count files": "count files"
+            "count files": "count files",
+            "search knowledge": "search knowledge"
         }
 
         if task in tool_map:

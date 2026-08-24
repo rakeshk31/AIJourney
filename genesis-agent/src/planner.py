@@ -22,7 +22,8 @@ class Planner:
             for capability in capabilities
         )
 
-        # Build the JSON schema dynamically from the Tool Registry
+        # Build the JSON schema dynamically
+        # from the Tool Registry
         plan_schema = {
             "type": "object",
             "properties": {
@@ -38,9 +39,12 @@ class Planner:
                                 "type": "string",
                                 "enum": capability_names
                             },
-                             "parameter": {
-                                 "type": ["string", "null"]
-                             },
+                            "parameter": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
                             "depends_on": {
                                 "type": [
                                     "integer",
@@ -79,7 +83,8 @@ Rules:
 
 1. Use only the available tools.
 
-2. The task must exactly match an available tool name.
+2. The task must exactly match an available
+   tool name.
 
 3. If a tool requires input, put that input
    in the parameter field.
@@ -92,11 +97,18 @@ Rules:
 
 6. Do not use unrelated tools.
 
-7. Do not answer the user.
+7. For questions about information contained
+   in the knowledge base, use the
+   "search knowledge" tool when available.
 
-8. Do not write Python code.
+8. For "search knowledge", the user's question
+   itself should be placed in the parameter field.
 
-9. Return only the execution plan.
+9. Do not answer the user.
+
+10. Do not write Python code.
+
+11. Return only the execution plan.
 
 Example 1:
 
@@ -143,6 +155,22 @@ For "How many files are in the current folder?":
             "task": "count files",
             "parameter": null,
             "depends_on": 1
+        }}
+    ]
+}}
+
+Example 4:
+
+For "What database does Genesis use
+for persistent memory?":
+
+{{
+    "steps": [
+        {{
+            "step": 1,
+            "task": "search knowledge",
+            "parameter": "What database does Genesis use for persistent memory?",
+            "depends_on": null
         }}
     ]
 }}

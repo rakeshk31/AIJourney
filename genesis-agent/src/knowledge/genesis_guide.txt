@@ -1,0 +1,19 @@
+Genesis Agent is a local-first Agentic AI system built using Python and Ollama.
+
+Genesis uses Ollama for local LLM inference.
+
+Persistent conversation memory is implemented using SQLite.
+
+MemoryStore is responsible for persistence of conversation messages.
+
+The Planner generates structured execution plans dynamically.
+
+The Agent Runtime controls execution of the generated plan.
+
+Reflection evaluates the results of tool execution.
+
+ToolResult provides a structured contract between tools and the runtime.
+
+Genesis includes tools for time, calculation, file operations, and folder creation.
+
+Genesis is designed to demonstrate Agentic AI architecture, AI engineering, software engineering, and production-oriented design principles.

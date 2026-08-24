@@ -1,5 +1,9 @@
 from tools.datetime_tools import get_current_time
-from tools.calculator_tools import calculate_expression
+
+from tools.calculator_tools import (
+    calculate_expression
+)
+
 from tools.filesystem_tools import (
     list_files,
     read_file,
@@ -7,7 +11,29 @@ from tools.filesystem_tools import (
     count_files
 )
 
+from tools.knowledge_tools import KnowledgeTool
+
+
+# -------------------------------------------------
+# Knowledge Tool
+# -------------------------------------------------
+
+knowledge_tool = KnowledgeTool()
+
+
+def search_knowledge(query):
+
+    return knowledge_tool.search(
+        query
+    )
+
+
+# -------------------------------------------------
+# Tool Registry
+# -------------------------------------------------
+
 TOOLS = {
+
     "time": {
         "function": get_current_time,
         "requires_parameter": False,
@@ -37,12 +63,28 @@ TOOLS = {
         "requires_parameter": True,
         "description": "Create a new folder."
     },
+
     "count files": {
-    "function": count_files,
-    "requires_parameter": True,
-    "description": "Count the files provided as input."
+        "function": count_files,
+        "requires_parameter": True,
+        "description": "Count the files provided as input."
+    },
+
+    "search knowledge": {
+        "function": search_knowledge,
+        "requires_parameter": True,
+        "description": (
+            "Search the Genesis knowledge base "
+            "for information relevant to a question."
+        )
+    }
 }
-}
+
+
+# -------------------------------------------------
+# Get available tool capabilities
+# -------------------------------------------------
+
 def get_capabilities():
 
     capabilities = []
