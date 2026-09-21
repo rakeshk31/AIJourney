@@ -1,6 +1,6 @@
 from rag.document_loader import DocumentLoader
 from rag.chunker import Chunker
-from rag.retriever import Retriever
+from rag.semantic_retriever import SemanticRetriever
 from tool_result import ToolResult
 
 
@@ -19,30 +19,45 @@ class KnowledgeTool:
             chunk_size=500
         )
 
-        self.retriever = Retriever(
-            top_k=3
+        self.retriever = SemanticRetriever(
+            top_k=3,
+            min_score=0.5
         )
+
+        # Build the vector index once
+        self._index_document()
+
+    # -------------------------------------------------
+    # Build semantic vector index
+    # -------------------------------------------------
+
+    def _index_document(self):
+
+        document = self.loader.load(
+            self.document_path
+        )
+
+        chunks = self.chunker.split(
+            document
+        )
+
+        self.retriever.index(
+            chunks
+        )
+
+    # -------------------------------------------------
+    # Search knowledge
+    # -------------------------------------------------
 
     def search(self, query):
 
         try:
 
-            document = self.loader.load(
-                self.document_path
+            results = self.retriever.retrieve(
+                query
             )
 
-            chunks = self.chunker.split(
-                document
-            )
-
-            relevant_chunks = (
-                self.retriever.retrieve(
-                    query,
-                    chunks
-                )
-            )
-
-            if not relevant_chunks:
+            if not results:
 
                 return ToolResult(
                     success=False,
@@ -55,6 +70,11 @@ class KnowledgeTool:
                         )
                     }
                 )
+
+            relevant_chunks = [
+                result["text"]
+                for result in results
+            ]
 
             return ToolResult(
                 success=True,
