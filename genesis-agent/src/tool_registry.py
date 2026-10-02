@@ -1,3 +1,4 @@
+from mcp_client import list_tools
 from tools.datetime_tools import get_current_time
 
 from tools.calculator_tools import (
@@ -85,16 +86,27 @@ TOOLS = {
 # Get available tool capabilities
 # -------------------------------------------------
 
+
 def get_capabilities():
 
     capabilities = []
 
+    # Existing local tools
     for name, tool in TOOLS.items():
-
         capabilities.append({
             "name": name,
             "description": tool["description"],
             "requires_parameter": tool["requires_parameter"]
+        })
+
+    # Tools discovered from the MCP server
+    for tool in list_tools():
+        capabilities.append({
+            "name": f"mcp:{tool.name}",
+            "description": tool.description or tool.name,
+            "requires_parameter": bool(
+                tool.inputSchema.get("properties")
+            )
         })
 
     return capabilities

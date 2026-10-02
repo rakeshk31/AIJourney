@@ -50,9 +50,10 @@ class CommandParser:
 
         return None
 
+    
     def parse_task(self, task):
 
-        task = task.lower().strip()
+        task = task.strip()
 
         tool_map = {
             "time": "time",
@@ -64,10 +65,19 @@ class CommandParser:
             "search knowledge": "search knowledge"
         }
 
-        if task in tool_map:
-
+        # Existing local tools
+        if task.lower() in tool_map:
             return {
-                "tool": tool_map[task],
+                "tool": tool_map[task.lower()],
+                "parameter": None
+            }
+
+        # MCP tools use the "mcp:" prefix.
+        # Preserve the original tool name and let
+        # ToolManager route it to the MCP client.
+        if task.startswith("mcp:") and len(task) > len("mcp:"):
+            return {
+                "tool": task,
                 "parameter": None
             }
 
